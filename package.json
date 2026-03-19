@@ -1,0 +1,36 @@
+{
+  "name": "ai-street-safety-map-india",
+  "version": "1.0.0",
+  "description": "AI-powered safety navigation for Indian cities with real-time data fusion",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "dev": "python -m http.server 8000",
+    "build": "echo 'No build process required - static website'",
+    "deploy": "echo 'Deploy to GitHub Pages or any static hosting service'"
+  },
+  "keywords": [
+    "safety",
+    "navigation",
+    "india",
+    "ai",
+    "maps",
+    "3d",
+    "hackathon",
+    "safety-first"
+  ],
+  "author": "AI Street Safety Map Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/ai-street-safety-map-india.git"
+  },
+  "homepage": "https://yourusername.github.io/ai-street-safety-map-india",
+  "dependencies": {},
+  "devDependencies": {},
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+} 

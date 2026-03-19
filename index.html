@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Street Safety Map - India | Find the Safest Route in Real-Time</title>
+    <meta name="description" content="AI-powered safety navigation for Indian cities. Real-time crime, lighting, and weather data to ensure your safety.">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    
+    <!-- External CSS Libraries -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/responsive.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h2>Loading AI Street Safety Map</h2>
+            <p>Connecting to safety data sources...</p>
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>AI Street Safety Map</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#map" class="nav-link">Map</a>
+                <a href="#alerts" class="nav-link">Alerts</a>
+                <a href="#emergency" class="nav-link">Emergency</a>
+                <a href="#3d-demo" class="nav-link">3D Demo</a>
+                <button class="language-toggle" onclick="toggleLanguage()">
+                    <i class="fas fa-language"></i>
+                    <span id="currentLang">EN</span>
+                </button>
+            </div>
+            <div class="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Home Section -->
+        <section id="home" class="hero-section">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <span class="title-main">Find the Safest Route</span>
+                    <span class="title-sub">in Real-Time</span>
+                </h1>
+                <p class="hero-description">
+                    AI-powered safety navigation for Indian cities. Real-time crime, lighting, and weather data to ensure your safety.
+                </p>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">35%</span>
+                        <span class="stat-label">Reduced Safety Concerns</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">12%</span>
+                        <span class="stat-label">Faster Response Times</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">445.9</span>
+                        <span class="stat-label">Crime Rate per 100K</span>
+                    </div>
+                </div>
+                <div class="hero-actions">
+                    <button class="btn btn-primary" onclick="scrollToSection('map')">
+                        <i class="fas fa-map-marked-alt"></i>
+                        Explore Safety Map
+                    </button>
+                    <button class="btn btn-secondary" onclick="scrollToSection('3d-demo')">
+                        <i class="fas fa-globe"></i>
+                        3D Safety Globe
+                    </button>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="safety-indicators">
+                    <div class="indicator safe">
+                        <div class="indicator-dot"></div>
+                        <span>Safe Zone</span>
+                    </div>
+                    <div class="indicator moderate">
+                        <div class="indicator-dot"></div>
+                        <span>Moderate Risk</span>
+                    </div>
+                    <div class="indicator high-risk">
+                        <div class="indicator-dot"></div>
+                        <span>High Risk</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Map Section -->
+        <section id="map" class="map-section">
+            <div class="section-header">
+                <h2>Interactive Safety Map</h2>
+                <p>Real-time safety scoring for Indian cities with live data integration</p>
+            </div>
+            
+            <div class="city-selector">
+                <button class="city-btn active" data-city="bangalore">Bangalore</button>
+                <button class="city-btn" data-city="mumbai">Mumbai</button>
+                <button class="city-btn" data-city="delhi">Delhi</button>
+                <button class="city-btn" data-city="chennai">Chennai</button>
+                <button class="city-btn" data-city="kolkata">Kolkata</button>
+            </div>
+
+            <div class="map-container">
+                <div id="safetyMap" class="safety-map"></div>
+                
+                <div class="map-overlay">
+                    <div class="safety-score-card">
+                        <h3>Safety Score</h3>
+                        <div class="score-display">
+                            <span id="safetyScore" class="score-value">78</span>
+                            <span class="score-percent">%</span>
+                        </div>
+                        <span id="safetyLabel" class="score-label">Safe</span>
+                        <div class="score-breakdown">
+                            <div class="score-item">
+                                <span class="score-type">Crime</span>
+                                <span id="crimeScore" class="score-value-small">85%</span>
+                            </div>
+                            <div class="score-item">
+                                <span class="score-type">Lighting</span>
+                                <span id="lightingScore" class="score-value-small">72%</span>
+                            </div>
+                            <div class="score-item">
+                                <span class="score-type">Weather</span>
+                                <span id="weatherScore" class="score-value-small">89%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="route-options">
+                    <h3>Route Options</h3>
+                    <div class="route-list">
+                        <div class="route-item safe">
+                            <div class="route-info">
+                                <span class="route-name">Safest Route</span>
+                                <span class="route-time">15 min</span>
+                            </div>
+                            <div class="route-safety">
+                                <span class="safety-score">95%</span>
+                                <span class="safety-label">Safe</span>
+                            </div>
+                        </div>
+                        <div class="route-item moderate">
+                            <div class="route-info">
+                                <span class="route-name">Balanced Route</span>
+                                <span class="route-time">12 min</span>
+                            </div>
+                            <div class="route-safety">
+                                <span class="safety-score">78%</span>
+                                <span class="safety-label">Moderate</span>
+                            </div>
+                        </div>
+                        <div class="route-item risky">
+                            <div class="route-info">
+                                <span class="route-name">Fastest Route</span>
+                                <span class="route-time">8 min</span>
+                            </div>
+                            <div class="route-safety">
+                                <span class="safety-score">45%</span>
+                                <span class="safety-label">Risky</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Alerts Section -->
+        <section id="alerts" class="alerts-section">
+            <div class="section-header">
+                <h2>Real-Time Safety Alerts</h2>
+                <p>Stay informed about safety conditions in your area</p>
+            </div>
+            
+            <div class="alerts-container">
+                <div class="alert-card high-priority">
+                    <div class="alert-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="alert-content">
+                        <h3>High Crime Alert - Delhi</h3>
+                        <p>Recent incidents reported in Central Delhi. Avoid poorly lit areas after sunset.</p>
+                        <span class="alert-time">2 hours ago</span>
+                    </div>
+                </div>
+                
+                <div class="alert-card medium-priority">
+                    <div class="alert-icon">
+                        <i class="fas fa-cloud-rain"></i>
+                    </div>
+                    <div class="alert-content">
+                        <h3>Weather Warning - Mumbai</h3>
+                        <p>Heavy monsoon expected. Reduced visibility may affect safety scores.</p>
+                        <span class="alert-time">1 hour ago</span>
+                    </div>
+                </div>
+                
+                <div class="alert-card low-priority">
+                    <div class="alert-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <div class="alert-content">
+                        <h3>Lighting Update - Bangalore</h3>
+                        <p>Street lighting maintenance completed. Safety scores improved in CBD area.</p>
+                        <span class="alert-time">30 minutes ago</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Emergency Section -->
+        <section id="emergency" class="emergency-section">
+            <div class="section-header">
+                <h2>Emergency Contacts & SOS</h2>
+                <p>Quick access to emergency services and safety features</p>
+            </div>
+            
+            <div class="emergency-container">
+                <div class="sos-button" onclick="triggerSOS()">
+                    <div class="sos-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <span class="sos-text">SOS</span>
+                </div>
+                
+                <div class="emergency-contacts">
+                    <div class="contact-item">
+                        <div class="contact-icon police">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="contact-info">
+                            <span class="contact-name">Police</span>
+                            <span class="contact-number">100</span>
+                        </div>
+                        <button class="contact-call" onclick="callEmergency('100')">
+                            <i class="fas fa-phone"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon ambulance">
+                            <i class="fas fa-ambulance"></i>
+                        </div>
+                        <div class="contact-info">
+                            <span class="contact-name">Ambulance</span>
+                            <span class="contact-number">108</span>
+                        </div>
+                        <button class="contact-call" onclick="callEmergency('108')">
+                            <i class="fas fa-phone"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon women-helpline">
+                            <i class="fas fa-female"></i>
+                        </div>
+                        <div class="contact-info">
+                            <span class="contact-name">Women's Helpline</span>
+                            <span class="contact-number">1091</span>
+                        </div>
+                        <button class="contact-call" onclick="callEmergency('1091')">
+                            <i class="fas fa-phone"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="route-sharing">
+                    <h3>Share Your Route</h3>
+                    <p>Let trusted contacts know your location and route for added safety</p>
+                    <button class="btn btn-primary" onclick="shareRoute()">
+                        <i class="fas fa-share-alt"></i>
+                        Share Route
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3D Demo Section -->
+        <section id="3d-demo" class="demo-section">
+            <div class="section-header">
+                <h2>3D Safety Globe</h2>
+                <p>Interactive visualization of safety data across Indian cities</p>
+            </div>
+            
+            <div class="demo-container">
+                <div id="threejs-container" class="threejs-container"></div>
+                
+                <div class="demo-controls">
+                    <div class="control-group">
+                        <label>Rotation Speed</label>
+                        <input type="range" id="rotationSpeed" min="0" max="2" step="0.1" value="1">
+                    </div>
+                    <div class="control-group">
+                        <label>Zoom Level</label>
+                        <input type="range" id="zoomLevel" min="0.5" max="2" step="0.1" value="1">
+                    </div>
+                    <button class="btn btn-secondary" onclick="resetCamera()">
+                        <i class="fas fa-home"></i>
+                        Reset View
+                    </button>
+                </div>
+                
+                <div class="city-info-panel">
+                    <h3>City Safety Overview</h3>
+                    <div id="cityInfo" class="city-info">
+                        <p>Click on a city point to view detailed safety information</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section id="stats" class="stats-section">
+            <div class="section-header">
+                <h2>Safety Impact Statistics</h2>
+                <p>Real data showing the impact of safety-focused navigation</p>
+            </div>
+            
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-number">35%</span>
+                        <span class="stat-label">Reduced Safety Concerns</span>
+                        <span class="stat-description">Based on Bangalore pilot program</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-number">12%</span>
+                        <span class="stat-label">Faster Emergency Response</span>
+                        <span class="stat-description">Improved routing efficiency</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-number">68%</span>
+                        <span class="stat-label">Urban Population by 2030</span>
+                        <span class="stat-description">Growing safety demand</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-city"></i>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-number">100+</span>
+                        <span class="stat-label">Smart Cities Mission</span>
+                        <span class="stat-description">Partnership opportunities</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>AI Street Safety Map</h3>
+                <p>Building safer cities through intelligent navigation</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#map">Safety Map</a></li>
+                    <li><a href="#emergency">Emergency</a></li>
+                    <li><a href="#3d-demo">3D Demo</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Data Sources</h4>
+                <ul>
+                    <li>NCRB Crime Data</li>
+                    <li>IMD Weather API</li>
+                    <li>OpenStreetMap</li>
+                    <li>Smart Cities Mission</li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <p>For partnerships and inquiries</p>
+                <a href="mailto:info@aistreetsafetymap.in" class="footer-email">info@aistreetsafetymap.in</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 AI Street Safety Map. Built for safer Indian cities.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/3d-globe.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html> 
